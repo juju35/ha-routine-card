@@ -110,7 +110,7 @@ export const load = ({ now } = {}) => {
   const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}}\n`)].join("\n");
   return vm.runInContext(
     `${code}
-    ({ RcCard, RC_I18N, RT_I18N, rcLang, rtSteps, rtModel, rtMinutes, rtClock, rtMidnight, customElements, window,
+    ({ RcCard, RC_I18N, RT_I18N, RC_BASE_STYLES, rcLang, rtSteps, rtModel, rtMinutes, rtClock, rtMidnight, customElements, window,
        cards: Object.fromEntries(${JSON.stringify([...cards, "routine-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 - 2026-12-10
+
+### Fixes
+- Translations: a card built before its language had loaded — masonry view, a view kept in cache, a cold start of the mobile app — is now redrawn in that language once it is in, attached to the page or not; a language file that fails to load is fetched again (after 1, 2, 4, 8 then 16 s); the language picked in Home Assistant is fetched at start-up as well as the page's. The visual editor's labels follow too.
+- Buttons follow the ha-* charter: *Mark as done* is outlined (accent outline and icon, 18 px radius, no fill); the stars block and the large tiles use the 10 px tile radius.
+
 ## 1.0.1 - 2026-12-10
 
 ### Fixes
