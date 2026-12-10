@@ -73,6 +73,19 @@ const rtScene = ({ night, period, fraction, done, animate, compact }) => {
 // right after the title (the charte keeps it beside the title, never under the subtitle). When the whole title and
 // the pill's whole label do not fit there, the pill keeps its dot alone, still on the title row (its label stays in
 // title and aria-label, and the hero below says the same). A card of 200 px or less shows the dot alone anyway (CSS).
+// A text's whole width (px, fractional), cut or not: its text measured by a range, which neither the ellipsis nor the
+// box clips — scrollWidth and clientWidth are whole pixels, so a text cut by less than one went unseen.
+const rtTextWidth = (el) => {
+  let w = 0;
+  try {
+    const range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    w = range.getBoundingClientRect().width;
+  } catch {
+    // No range (an old engine): the box's measures below.
+  }
+  return Math.max(w, el.scrollWidth > el.clientWidth ? el.scrollWidth : el.getBoundingClientRect().width);
+};
 const rtPlacePill = (head, row) => {
   if (!head) return;
   head.removeAttribute("data-dot");
@@ -81,8 +94,8 @@ const rtPlacePill = (head, row) => {
   if (!text?.getBoundingClientRect || text.getBoundingClientRect().width <= 1) return;
   const name = row.querySelector(".title");
   const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-  const title = name ? (name.scrollWidth > name.clientWidth ? name.scrollWidth : name.getBoundingClientRect().width) + gap : 0;
-  if (title + pill.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.5) return;
+  const title = name ? rtTextWidth(name) + gap : 0;
+  if (title + pill.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.05) return;
   head.setAttribute("data-dot", "");
 };
 
@@ -128,7 +141,8 @@ class RoutineCard extends RcCard {
     this._timer ??= setInterval(() => this._tick(), 1000);
     if (typeof ResizeObserver !== "function") return;
     this._resize ??= new ResizeObserver((entries) => {
-      const w = Math.round(entries.at(-1).contentRect.width);
+      // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+      const w = entries.at(-1).contentRect.width;
       if (w === this._fitWidth) return;
       this._fitWidth = w;
       cancelAnimationFrame(this._fitFrame);
