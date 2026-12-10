@@ -1,6 +1,6 @@
 {
   "name": "ha-routine-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Lovelace card for Home Assistant showing a routine as illustrated steps: a timer on the current step, a progress ring and weekly stars.",
   "repository": {
     "type": "git",
