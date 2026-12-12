@@ -430,19 +430,19 @@ class RoutineCard extends RcCard {
     ha-card.dk .tile.cur .state, ha-card.dk .tile.done .state, ha-card.dk .tmr { color: color-mix(in srgb, var(--t, var(--c)) 55%, #fff); }
     .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .stars { all: unset; cursor: pointer; flex: 1 1 220px; min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: 10px;
-             padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #e0a100 12%, var(--card-background-color, #fff)); }
+             padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, #e0a100 12%, var(--card-background-color, #fff)); }
     .stars:focus-visible, .mark:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .si { display: inline-flex; gap: 1px; flex: none; color: #e0a100; }
     .si ha-icon { --mdc-icon-size: 18px; opacity: .55; } .si ha-icon.on { opacity: 1; }
     .stx { display: flex; flex-direction: column; min-width: 0; }
     .sn { font-size: 13px; font-weight: 600; color: var(--primary-text-color); }
     .rw { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* The main action, outlined (ha-* charter: no filled button): the outline and the icon in the accent colour. */
     .mark { all: unset; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
-            padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-left: auto;
-            color: color-mix(in srgb, var(--c) 70%, var(--primary-text-color, #212121)); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
-    .mark:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
-    .mark ha-icon { --mdc-icon-size: 16px; }
-    ha-card.dk .mark { color: color-mix(in srgb, var(--c) 55%, #fff); }
+            padding: 0 14px; border-radius: 18px; font-size: 13px; font-weight: 500; margin-left: auto; background: transparent;
+            color: color-mix(in srgb, var(--c) 40%, var(--primary-text-color, #212121)); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+    .mark:hover { background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+    .mark ha-icon { --mdc-icon-size: 16px; color: var(--c); }
     @container (max-width: 340px) { .hero { gap: 10px; } .hero .ring { width: 52px; height: 52px; } }
     /* Illustrated header (banner): 90 px, edge to edge, the title on the sky, the house at the right, a 10 px ground
        strip at the bottom. The badge's icon is in the status colour, by day and night. */

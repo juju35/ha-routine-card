@@ -143,3 +143,40 @@ test("the French card speaks French", () => {
   assert.match(card.shadowRoot.innerHTML, /Routine du matin/);
   assert.match(card.shadowRoot.innerHTML, /Valider l&#39;étape/);
 });
+
+test("charter: no filled button, the main action outlined, tiles with a 10 px radius", () => {
+  const css = `${rt.RC_BASE_STYLES}\n${cards["routine-card"].styles}`;
+  const rule = (sel) => css.match(new RegExp(`(?:^|[}\\s])${sel.replace(/[.()]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  assert.match(rule(".mark"), /background: transparent/);
+  assert.match(rule(".mark"), /border: 1px solid color-mix\(in srgb, var\(--c\) 60%, transparent\)/);
+  assert.match(rule(".mark"), /border-radius: 18px/);
+  assert.match(rule(".mark"), /font-size: 13px; font-weight: 500/);
+  assert.match(rule(".mark:hover"), /background: color-mix\(in srgb, var\(--c\) 8%, transparent\)/);
+  assert.doesNotMatch(css, /\.mark[^{]*\{[^}]*background: (?!transparent|color-mix\(in srgb, var\(--c\) 8%)/);
+  assert.match(rule(".tile"), /border-radius: 10px/);
+  assert.match(rule(".layout-tiles .tile"), /border-radius: 10px/);
+});
+
+test("visual editor: schema and labels set again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...rt.RT_I18N.fr };
+  for (const k of Object.keys(fr)) delete rt.RT_I18N.fr[k];
+  try {
+    const ed = new (rt.customElements.get("routine-card-editor"))();
+    const config = { type: "custom:routine-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const form = ed._form;
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "period" }), rt.RT_I18N.en.ed_period);
+    Object.assign(rt.RT_I18N.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.ed_period_auto)));
+    assert.equal(form.computeLabel({ name: "period" }), fr.ed_period);
+  } finally {
+    Object.assign(rt.RT_I18N.fr, fr);
+  }
+});
