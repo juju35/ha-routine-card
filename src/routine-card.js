@@ -545,7 +545,18 @@ rcRegister(RoutineCard, RoutineCardEditor, "Routine Card", "A routine as illustr
 // ── Mini card ────────────────────────────────────────────────────────────────
 // The routine on two lines: the title and its status, then the step in progress and its timer; the badge is the
 // progress ring, and the zoom button opens the full card in place.
-class RoutineMiniCard extends rcMini(RoutineCard, "routine-mini-card", "") {
+class RoutineMiniCard extends rcMini(
+  RoutineCard,
+  "routine-mini-card",
+  `
+    /* illustration: false — the line under the title, written like a chip of the plain mini card. */
+    .mini .evt { all: unset; display: block; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 0 5px 0 4px; font-size: 12px; font-weight: 500;
+                 line-height: 24px; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini .evt[data-id] { cursor: pointer; }
+    .mini .evt:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
+    .mini > .badge { background: none; }
+  `,
+) {
   getCardSize() {
     return this._zoomed ? super.getCardSize() : 1;
   }
@@ -569,10 +580,24 @@ class RoutineMiniCard extends rcMini(RoutineCard, "routine-mini-card", "") {
     const line = `<button class="subt evt"${cur?.entity ? ` data-id="${rcEsc(cur.entity)}"` : ""}>${text}</button>`;
     const ring = rtRing(40, 4, m.fraction, `${m.done}/${m.total}`, this._t("progress_aria", { p: Math.round(m.fraction * 100) }));
     const c = this._config;
-    this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
+    // `illustration: false`: the plain mini card, like the full card's plain header, the progress ring as its badge.
+    const banner = c.illustration !== false;
+    if (banner)
+      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="lvl-${this._level(m)} st-${m.state} bn${dark ? " dk" : ""}">${this._banner(m, line, ring, true)}</ha-card>`;
+    else
+      this._paintMini({
+        level: this._level(m),
+        icon: "",
+        status: this._status(m),
+        chips: line,
+        cls: ` st-${m.state}${dark ? " dk" : ""}`,
+        badge: ring,
+        bindChips: false,
+        title: this._title(m),
+      });
     const root = this.shadowRoot;
-    if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
+    if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".evt[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
