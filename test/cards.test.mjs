@@ -129,6 +129,22 @@ test("mini card: the ring, the step in progress and its timer", () => {
   assert.match(html, /3 \/ 6 · 9 min/);
 });
 
+test("mini card: illustration false is plain collapsed and zoomed, true or omitted keeps the banner", () => {
+  for (const extra of [{}, { illustration: true }]) assert.match(make("routine-mini-card", { ...CONFIG, ...extra }).card.shadowRoot.innerHTML, /class="banner/);
+  const { card } = make("routine-mini-card", { ...CONFIG, illustration: false });
+  const html = card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /class="banner/, "no banner collapsed");
+  assert.match(html, /<div class="mini">/);
+  assert.match(html, /<div class="badge" title="3 \/ 6 · 9 min">[\s\S]*class="ring"[\s\S]*>3\/6</, "the progress ring as the badge");
+  assert.match(html, /<div class="title">Morning routine<\/div>/, "the banner's title");
+  assert.match(html, /Brush teeth · <span class="tmr">1:00 left/);
+  card._zoomed = true;
+  card._sig = null;
+  card._render();
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="banner/, "no banner zoomed");
+  assert.match(card.shadowRoot.innerHTML, /<span class="pill">/, "the full card's classic header");
+});
+
 test("every language has the English keys of the routine table", () => {
   const en = Object.keys(rt.RT_I18N.en);
   for (const [lang, table] of Object.entries(rt.RT_I18N)) {
