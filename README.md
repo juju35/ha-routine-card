@@ -38,7 +38,7 @@ A Lovelace card for **daily routines** — getting ready in the morning, going t
 - **Mark step done**: one button turns the step in progress on
 - **Status pill**: *3 / 6 · 9 min*, *Not started*, *All done*, or *Late · 2 left* once the due time has passed (the card then gets a red outline and its badge pulses)
 - **The week's stars**: from a counter (or any number), with a goal and a reward
-- **Illustrated header**: a house on a hill; in the morning the sun rises with the routine's progress, in the evening the windows go dark one by one under the moon; sparkles once everything is done; the dark theme darkens the sky
+- **Illustrated header**: a bedroom with its window, an alarm clock and a checklist ticked with the progress; through the window, the sun rises with the routine in the morning, the moon among the stars in the evening; sparkles once everything is done; the dark theme darkens the room
 - **Mini card**: two lines and a progress ring for a badge; its zoom button opens the full card in place
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
 
@@ -178,7 +178,7 @@ automation:
 | <img src="https://raw.githubusercontent.com/juju35/ha-routine-card/main/screenshots/rt-done.png" alt="All done" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-routine-card/main/screenshots/rt-evening.png" alt="Evening" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-routine-card/main/screenshots/rt-narrow.png" alt="Narrow" width="300"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-routine-card/main/screenshots/rt-done-dark.png" alt="All done, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-routine-card/main/screenshots/rt-evening-dark.png" alt="Evening, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-routine-card/main/screenshots/rt-narrow-dark.png" alt="Narrow, dark" width="300"> |
 
-**Sunrise animation**: in the morning, the sun glows over the house and climbs with the routine's progress (still with `animations: false`, or when the system asks for reduced motion).
+**Sunrise animation**: in the morning, the sun glows through the window and climbs with the routine's progress (still with `animations: false`, or when the system asks for reduced motion).
 
 | Light | Dark |
 |---|---|

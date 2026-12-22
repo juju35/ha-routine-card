@@ -7,66 +7,68 @@
 // Colour of each status, and the header's icon of each period.
 const RT_COLORS = { progress: "#7c4ddb", idle: "#8a929c", done: "#1e8e5a", alert: "#d93838", empty: "#8a929c" };
 const RT_ICONS = { morning: "mdi:weather-sunset-up", evening: "mdi:weather-night" };
-// One loop of the banner's animations (s): the sun's glow, the stars, the sparkles of a finished routine.
+// One loop of the banner's animations (s): the sun's or the moon's glow, the stars, the sparkles of a finished routine.
 const RT_LOOP = 3;
 
 // ── Banner ───────────────────────────────────────────────────────────────────
-// The illustrated header's scene: 200 × 80, drawn to the banner's right edge. Morning: a house on a hill, the sun
-// rising with the routine's progress (low at the start, high once done). Evening: the moon over the house, whose
-// windows go dark step by step. Sparkles twinkle around the house once the routine is done. By night (the dark
-// theme), a darker sky. `compact` (the mini card's narrow corner): the sun or the moon alone.
-const rtScene = ({ night, period, fraction, done, animate, compact }) => {
+// The illustrated header's scene: a bedroom, 230 × 80 (x 200 to 430), drawn from the banner's right edge and fading in
+// after the text. Through the window, in the morning, the sun rises with the routine's progress (behind the hill at the
+// start, high once done); in the evening, the moon rises the same way among the stars. On the chest of drawers, an alarm
+// clock and a checklist, ticked with the progress. Sparkles twinkle once the routine is done. By night (the dark theme),
+// the room is dark. No ids, so that two cards on a page never share one.
+const rtScene = ({ night, period, fraction, done, animate }) => {
+  const k = (day, dark) => (night ? dark : day);
   const evening = period === "evening";
-  const glow = (cx, cy, r) =>
-    animate ? `<animate attributeName="r" values="${r};${r + 5};${r}" dur="${RT_LOOP}s" repeatCount="indefinite"/>` : "";
-  let sky;
-  if (evening) {
-    const twinkle = (i) =>
-      animate ? `<animate attributeName="opacity" values="1;.25;1" dur="${RT_LOOP}s" begin="${((i * RT_LOOP) / 5).toFixed(2)}s" repeatCount="indefinite"/>` : "";
-    const stars = [
-      [20, 14],
-      [52, 30],
-      [84, 10],
-      [118, 22],
-      [186, 40],
-    ]
-      .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${night ? "#fff" : "#7c4ddb"}" opacity="${night ? 0.9 : 0.55}">${twinkle(i)}</circle>`)
-      .join("");
-    sky = `${stars}<circle cx="160" cy="26" r="13" fill="${night ? "#f4f1ff" : "#fff"}"/><circle cx="166" cy="21" r="11" fill="${night ? "#262443" : "#e4dcf8"}"/>`;
-  } else {
-    // The sun climbs from the hill (y 64) to the sky (y 24) with the progress.
-    const y = Math.round(64 - 40 * fraction);
-    const sun = night ? "#f6b26b" : "#ffd27a";
-    sky = `<circle cx="160" cy="${y}" r="22" fill="${sun}" opacity=".28">${glow(160, y, 22)}</circle><circle cx="160" cy="${y}" r="14" fill="${sun}"/>`;
-  }
-  const hill = evening ? (night ? "#2e2b50" : "#d3c8f1") : night ? "#3a3550" : "#f3e3c2";
-  const wall = night ? "#4a4566" : "#fff";
-  const edge = evening ? (night ? "#5d5784" : "#b9a9e6") : night ? "#5e5878" : "#e2cfa8";
-  // Four windows: lit in the morning; at night, the ones still lit are the steps left.
-  const left = evening ? Math.ceil((1 - fraction) * 4) : 4;
-  const lit = (i) => (evening ? (i < left ? "#ffe7a8" : night ? "#2a2745" : "#cfc6ea") : night ? "#ffd98a" : "#ffe7a8");
+  const loop = (name, values, begin = 0) => (animate ? `<animate attributeName="${name}" values="${values}" dur="${RT_LOOP}s" begin="${-begin.toFixed(2)}s" repeatCount="indefinite"/>` : "");
+  const y = Math.round(50 - 30 * fraction);
+  const sky = evening
+    ? `${[[246, 18], [258, 34], [284, 15], [298, 27], [264, 14]].map(([x, sy], i) => `<circle cx="${x}" cy="${sy}" r="1" fill="#fff">${loop("opacity", "1;.25;1", (i * RT_LOOP) / 5)}</circle>`).join("")}
+      <circle cx="276" cy="${y}" r="15" fill="#dfe8ff" opacity=".16">${loop("r", "15;19;15")}</circle><circle cx="276" cy="${y}" r="7" fill="#f1ecd2"/><circle cx="274" cy="${y - 2}" r="1.5" fill="#d6cfae"/><circle cx="278.5" cy="${y + 1.5}" r="1.9" fill="#d6cfae"/>`
+    : `<circle cx="272" cy="${y}" r="24" fill="#ffdf70" opacity=".3">${loop("r", "24;29;24")}</circle><circle cx="272" cy="${y}" r="9" fill="#ff9d2e"/>`;
+  // The checklist: its four lines are ticked with the progress.
+  const ticked = done ? 4 : Math.min(3, Math.floor(fraction * 4));
+  const lines = [34.5, 40.5, 46.5, 52.5]
+    .map((ly, i) => `<circle cx="376" cy="${ly}" r="2.1" fill="${i < ticked ? "#2fae54" : "#e3dcf5"}"/><path d="M381 ${ly}h9" stroke="${i < ticked ? "#a9b4c0" : "#7c4ddb"}" stroke-width="1.6" stroke-linecap="round"/>`)
+    .join("");
   const sparkles = done
-    ? [
-        [62, 40],
-        [118, 30],
-        [46, 60],
-        [132, 52],
-      ]
-        .map(
-          ([x, y], i) =>
-            `<path d="M${x} ${y - 5}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" fill="${night ? "#ffe08a" : "#e0a100"}">${
-              animate ? `<animate attributeName="opacity" values="0;1;0" dur="${RT_LOOP}s" begin="${((i * RT_LOOP) / 4).toFixed(2)}s" repeatCount="indefinite"/>` : ""
-            }</path>`,
-        )
+    ? [[322, 20, 0.9], [366, 22, 0.7], [402, 24, 0.9], [418, 42, 0.7]]
+        .map(([x, sy, z], i) => `<g transform="translate(${x} ${sy}) scale(${z})"><path d="M0 -5q.8 4.2 5 5q-4.2 .8 -5 5q-.8 -4.2 -5 -5q4.2 -.8 5 -5" fill="${k("#e0a100", "#ffd257")}">${loop("opacity", "0;1;0", (i * RT_LOOP) / 4)}</path></g>`)
         .join("")
     : "";
-  const ground = `<path d="M0 66 Q60 52 120 62 T200 58 V80 H0Z" fill="${hill}"/>`;
-  if (compact) return sky;
-  return `${sky}${ground}
-    <g class="house"><path d="M66 78V48l24-18 24 18v30Z" fill="${wall}" stroke="${edge}" stroke-width="1.5"/>
-      <rect x="74" y="52" width="9" height="9" fill="${lit(0)}"/><rect x="97" y="52" width="9" height="9" fill="${lit(1)}"/>
-      <rect x="74" y="65" width="9" height="9" fill="${lit(2)}"/><rect x="86" y="64" width="8" height="14" fill="${edge}"/>
-      <rect x="97" y="65" width="9" height="9" fill="${lit(3)}"/></g>${sparkles}`;
+  const hill = `<path d="M236 48q18 -8 36 -2t34 -4v14H236Z" fill="${evening ? k("#4a5a94", "#2f3a63") : k("#8ccb6d", "#3f5a5e")}"/>`;
+  return `<rect x="232.5" y="6.5" width="77" height="53" fill="${k("#fff", "#8b95a6")}" rx="2"/>
+    <svg x="236" y="10" width="70" height="46" viewBox="236 10 70 46"><rect x="236" y="10" width="70" height="46" fill="${evening ? "#2d386b" : k("#ffd19b", "#4b4067")}"/>${sky}CLOUD${hill}</svg>
+    <path d="M271 10V56" stroke="${k("#fff", "#8b95a6")}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="229" y="60" width="84" height="2.5" fill="${k("#e6e9ee", "#717b8c")}" rx="1"/>
+    <rect x="326" y="58" width="96" height="4" fill="${k("#c99a68", "#7a5a40")}" rx="1"/>
+    <rect x="332" y="62" width="84" height="14" fill="${k("#b98250", "#6b4d35")}"/>
+    <path d="M374 62v14" stroke="${k("#94632f", "#4a3524")}" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="353" cy="69" r="1.5" fill="#ffe27a"/>
+    <circle cx="395" cy="69" r="1.5" fill="#ffe27a"/>
+    <path d="M336 76v4M412 76v4" stroke="${k("#94632f", "#4a3524")}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="346" cy="43" r="12.5" fill="#fff" stroke="#7c4ddb" stroke-width="3.5"/>
+    <circle cx="337" cy="29.5" r="4" fill="#7c4ddb"/>
+    <circle cx="355" cy="29.5" r="4" fill="#7c4ddb"/>
+    <path d="M346 43V35.5M346 43l5 3" stroke="#24384f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M338 54l-3 4M354 54l3 4" stroke="#7c4ddb" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="370" y="28" width="24" height="30" fill="#fff" rx="2" stroke="#cdb8ff" stroke-width="1.2"/>${lines}
+    <path d="M402 46h12l-1.5 12h-9Z" fill="#8fd0f5" opacity=".85"/><path d="M405 48L402 33" stroke="#ff6f91" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M410 48L413 35" stroke="#2fae54" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M401 33l2.5 -.6M412 35l2.5 .5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${sparkles}`;
+};
+
+// The picture fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
+// the fade starts and ends in the picture. `limit`: the share of the picture the text may cover at most.
+const fitScene = (root, text, limit) => {
+  const banner = root?.querySelector?.(".banner");
+  const box = banner?.querySelector?.(".room")?.getBoundingClientRect?.();
+  if (!box?.width || !banner.style?.setProperty) return;
+  let end = 0;
+  for (const n of banner.querySelectorAll(text)) {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
+  }
+  const from = Math.round(Math.min(Math.max(end - box.left - 4, 0), box.width * limit));
+  banner.style.setProperty("--sf0", `${from}px`);
+  banner.style.setProperty("--sf1", `${from + Math.round(box.width * 0.15)}px`);
 };
 
 // The status pill's place, decided by measurement after each render and each new width: always on the title row,
@@ -259,22 +261,22 @@ class RoutineCard extends RcCard {
     return text ? `<div class="subt">${rcEsc(text)}</div>` : "";
   }
 
-  // The illustrated header: the badge, the title, `sub` and the pill on the left, the house at the right, a 10 px
-  // ground strip edge to edge. `badge`: the badge's content (the mini card draws its progress ring there).
-  _banner(m, sub, badge, compact = false) {
+  // The illustrated header: the badge, the title, `sub` and the pill on the left, the bedroom at the right, a 10 px
+  // parquet strip edge to edge. `badge`: the badge's content (the mini card draws its progress ring there).
+  _banner(m, sub, badge) {
     const c = this._config;
     const nav = c.navigation_path;
     const night = this._night();
     const pill = this._status(m);
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
-    const scene = rtScene({ night, period: m.period, fraction: m.fraction, done: m.state === "done", animate: this._animate(), compact });
+    const scene = rtScene({ night, period: m.period, fraction: m.fraction, done: m.state === "done", animate: this._animate() });
     return `
       <div class="banner p-${m.period}${night ? " night" : ""}">
         <div class="head${nav ? " nav" : ""}"${nav ? ' role="link" tabindex="0"' : ""}>
           <div class="badge">${badge}</div>
           <div class="tt"><div class="trow"><div class="title">${rcEsc(this._title(m))}</div>${chip}</div>${sub}</div>
         </div>
-        <svg class="room" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${scene}</svg>
+        <svg class="room" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${scene}</svg>
         <div class="ground"></div>
       </div>`;
   }
@@ -289,6 +291,7 @@ class RoutineCard extends RcCard {
       const banner = row.closest(".banner");
       rtPlacePill(banner || row.closest(".head"), row);
     }
+    fitScene(this.shadowRoot, ".head :is(.title, .subt, .bpill, .evt)", 0.55);
   }
 
   // The step in progress in big: the ring, its name, its timer and what comes next.
@@ -447,11 +450,11 @@ class RoutineCard extends RcCard {
     /* Illustrated header (banner): 90 px, edge to edge, the title on the sky, the house at the right, a 10 px ground
        strip at the bottom. The badge's icon is in the status colour, by day and night. */
     .banner { position: relative; display: flex; height: 90px; margin: -12px -12px 0; overflow: hidden;
-              background: linear-gradient(180deg, #fff4de 0%, #fbe7c6 100%);
-              --bt: #2a2140; --bs: #5a5070; --ic: color-mix(in srgb, var(--c) 85%, #10283f); --sw: min(200px, 56%); --gr: #d9c39a; }
-    .banner.night { background: linear-gradient(180deg, #1f2238 0%, #2b2a4a 100%); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); --gr: #4a4566; }
-    .banner.p-evening { background: linear-gradient(180deg, #ece6fb 0%, #ddd3f5 100%); --gr: #b9acd9; }
-    .banner.p-evening.night { background: linear-gradient(180deg, #1c1b33 0%, #29264a 100%); --gr: #3a3560; }
+              background: linear-gradient(#fff, #fff) 0 calc(100% - 10px) / 100% 6px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 8px, transparent 8px 16px), linear-gradient(#fff3e4, #fbd9bd);
+              --bt: #2a2140; --bs: #5a5070; --ic: color-mix(in srgb, var(--c) 85%, #10283f); --sw: min(200px, 56%); }
+    .banner.night { background: linear-gradient(#4a4468, #4a4468) 0 calc(100% - 10px) / 100% 6px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 8px, transparent 8px 16px), linear-gradient(#2a2140, #3b2f57); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
+    .banner.p-evening { background: linear-gradient(#fff, #fff) 0 calc(100% - 10px) / 100% 6px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 8px, transparent 8px 16px), linear-gradient(#efe9fc, #dcd1f5); }
+    .banner.p-evening.night { background: linear-gradient(#4a4468, #4a4468) 0 calc(100% - 10px) / 100% 6px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 8px, transparent 8px 16px), linear-gradient(#221d38, #32294f); }
     .banner .head { position: relative; z-index: 1; flex: 1; min-width: 0; height: 80px; box-sizing: border-box;
                     padding: 0 calc(var(--sw) + 4px) 0 14px; flex-wrap: nowrap; }
     .banner .head::after { content: none; }
@@ -459,8 +462,12 @@ class RoutineCard extends RcCard {
     .banner.night .badge { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
     .banner .title { color: var(--bt); }
     .banner .subt { color: var(--bs); font-size: 13px; }
-    .banner .room { position: absolute; right: 0; bottom: 10px; width: var(--sw); height: calc(80px * var(--sk, 1)); }
-    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: var(--gr); }
+    /* --sw is the width the text leaves the picture, which fades in after it; --sk its scale. */
+    .banner .room { position: absolute; right: 0; bottom: 10px; width: calc(230px * var(--sk, 1)); height: calc(80px * var(--sk, 1)); overflow: hidden;
+                    -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); }
+    .banner:has(.zoom) .room { right: 26px; --sf2: 14px; }
+    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(#b98a5c, #b98a5c) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #dcb077 0 40px, #c79a5f 40px 41px); }
+    .banner.night .ground { background: linear-gradient(#6b5335, #6b5335) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #5b4630 0 40px, #4a3825 40px 41px); }
     /* The mini card's expand / collapse button: 24 px, frosted, 5 px from the banner's top right corner. */
     .banner .zoom { position: absolute; z-index: 2; top: 5px; right: 5px; width: 24px; height: 24px; margin: 0; color: #4a3f66;
                     background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter: blur(4px); }
@@ -494,14 +501,13 @@ class RoutineCard extends RcCard {
     /* The mini card: the banner alone, its badge a progress ring, the step in progress as its second line. */
     ha-card.bn { padding: 0; }
     ha-card.bn > .banner { margin: 0; --sw: 72px; }
-    ha-card.bn > .banner .room { right: 34px; }
     .banner .badge .ring { color: var(--bt); }
     .banner .badge:has(.ring) { background: rgba(255,255,255,.7); }
     .banner.night .badge:has(.ring) { background: rgba(8,10,28,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-    /* Narrower cards: the house is drawn smaller (75 %, 62 %, then 50 % of its height, its left part cropped). */
-    @container (max-width: 420px) { .banner { --sw: 150px; --sk: .75; } }
-    @container (max-width: 340px) { .banner { --sw: 112px; --sk: .62; } ha-card.bn > .banner .room { display: none; } ha-card.bn > .banner .head { padding-right: 34px; } }
-    @container (max-width: 260px) { .banner { --sw: 70px; --sk: .5; } }
+    /* Narrower cards: the bedroom is drawn smaller (75 %, then 55 % of its height). */
+    @container (max-width: 420px) { .banner { --sw: 150px; } }
+    @container (max-width: 340px) { .banner { --sw: 112px; --sk: .75; } ha-card.bn > .banner .room { display: none; } ha-card.bn > .banner .head { padding-right: 34px; } }
+    @container (max-width: 260px) { .banner { --sw: 70px; --sk: .55; } }
     .banner .evt { all: unset; display: block; min-width: 0; color: var(--bs); font-size: 13px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .banner .evt .tmr { color: inherit; }
     .banner .evt[data-id] { cursor: pointer; }
@@ -584,7 +590,7 @@ class RoutineMiniCard extends rcMini(
     const banner = c.illustration !== false;
     if (banner)
       this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${this._level(m)} st-${m.state} bn${dark ? " dk" : ""}">${this._banner(m, line, ring, true)}</ha-card>`;
+      <ha-card class="lvl-${this._level(m)} st-${m.state} bn${dark ? " dk" : ""}">${this._banner(m, line, ring)}</ha-card>`;
     else
       this._paintMini({
         level: this._level(m),
