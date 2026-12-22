@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn as a bedroom, day and night: a window, an alarm clock, a checklist and the toothbrushes on a chest of drawers. The compact mini card shows it too.
+- Through the window, the sun rises with the routine in the morning and the moon among the stars in the evening; the checklist is ticked with the progress, and sparkles twinkle once everything is done.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.0.3 - 2026-12-13
 
 ### Fixes
