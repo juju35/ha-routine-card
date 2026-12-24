@@ -215,7 +215,7 @@ class RoutineCard extends RcCard {
     const night = this._night();
     const pill = this._status(m);
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
-    const steps = headSteps(m.steps, this._edge());
+    const steps = headSteps(m.steps, this._edge(), this.constructor.tag.endsWith("-mini-card") ? 3 : 6);
     const look = { steps: steps.map(({ x, r, look }) => ({ x, r, look })), period: m.period, done: m.state === "done", late: m.state === "late", loop: this._animate() ? RT_LOOP : 0 };
     const scene = bannerScene({ wall: m.period, night, state: look, draw: (k) => routineScene(k, look), marks: routineMarks(steps) });
     return `
@@ -240,6 +240,7 @@ class RoutineCard extends RcCard {
       rtPlacePill(banner || row.closest(".head"), row);
     }
     fitScene(this.shadowRoot, ".head :is(.title, .subt, .bpill, .evt)", 0.55);
+    clearText(this.shadowRoot, ".head :is(.title, .subt, .bpill, .evt)");
   }
 
   // The step in progress in big: the ring, its name, its timer and what comes next.

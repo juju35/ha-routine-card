@@ -10,11 +10,11 @@ const RT_GREEN = "#2e9e44";
 const RT_LATE = "#e53935";
 const RT_NOW = { morning: "#7c4dff", evening: "#5b6fe0" };
 
-// The steps of the picture: six at most, around the one in progress, with their place. `edge`: the x where the last ends.
-export const headSteps = (steps, edge) => {
+// The steps of the picture: `most` of them, around the one in progress, with their place. `edge`: the x where the last ends.
+export const headSteps = (steps, edge, most = 6) => {
   const at = steps.findIndex((s) => s.current);
-  const first = steps.length > 6 ? Math.min(Math.max((at < 0 ? steps.length : at) - 3, 0), steps.length - 6) : 0;
-  const shown = steps.slice(first, first + 6);
+  const first = Math.max(0, Math.min((at < 0 ? steps.length : at) - Math.floor(most / 2), steps.length - most));
+  const shown = steps.slice(first, first + most);
   const gap = shown.length > 5 ? 35 : 40;
   return shown.map((s, i) => ({ x: edge - 19 - (shown.length - 1 - i) * gap, r: s.current ? 18 : 15, look: s.done ? "done" : s.current ? "now" : s.unavailable ? "off" : "next", icon: s.icon, n: s.index + 1 }));
 };
@@ -45,11 +45,11 @@ export const routineScene = (k, { steps, period, done, late, loop }) => {
     return shadow + dotSvg(x, 36, r, k("#ffffff", "#39415a"), `stroke="${k("#b9c5d1", "#66718c")}" stroke-width="1.6"${look === "off" ? ' stroke-dasharray="4 4"' : ""}`);
   };
   const stars = done ? starsSvg([[222, 16, 0.9], [276, 10, 0.7], [340, 60, 0.9], [402, 60, 0.8], [250, 58, 0.7]], k("#e0a100", "#ffd257"), loop) : "";
-  return room + (done ? glowSvg(318, 38, 150, RT_GREEN, 0.25, 70) : "") + steps.map(disc).join("") + stars;
+  return room + (done ? glowSvg(318, 38, 150, RT_GREEN, 0.25, 70) : "") + steps.map((s) => `<g data-from="${s.x - s.r - 6}">${disc(s)}</g>`).join("") + stars;
 };
 
 // The icon of each step (its number without one).
 export const routineMarks = (steps) =>
   steps
-    .map(({ x, r, look, icon, n }) => (icon ? `<ha-icon class="${look}" icon="${rcEsc(icon)}" style="${markAt(x, 36)};--mdc-icon-size:${Math.round(r * 1.24)}px"></ha-icon>` : `<span class="${look}" style="${markAt(x, 36)}">${n}</span>`))
+    .map(({ x, r, look, icon, n }) => (icon ? `<ha-icon class="${look}" data-from="${x - r - 6}" icon="${rcEsc(icon)}" style="${markAt(x, 36)};--mdc-icon-size:${Math.round(r * 1.24)}px"></ha-icon>` : `<span class="${look}" data-from="${x - r - 6}" style="${markAt(x, 36)}">${n}</span>`))
     .join("");
