@@ -196,3 +196,30 @@ test("visual editor: schema and labels set again once the language's translation
     Object.assign(rt.RT_I18N.fr, fr);
   }
 });
+
+test("the header shows the steps: ticked, in progress in its ring, next, six at most", () => {
+  const { card } = make("routine-card", CONFIG);
+  const html = card.shadowRoot.innerHTML;
+  const marks = html.match(/<div class="marks">[\s\S]*?<\/div>/)[0];
+  assert.deepEqual([...marks.matchAll(/<ha-icon class="(\w+)"/g)].map((x) => x[1]), ["done", "done", "done", "now", "next", "next"]);
+  assert.match(html, /class="banner p-morning" style="--step:90"/, "9 minutes spent of 10");
+  const long = { steps: Array.from({ length: 9 }, (_, i) => ({ name: `Step ${i + 1}`, entity: `input_boolean.s${i}` })) };
+  const states = Object.fromEntries(long.steps.map((s, i) => [s.entity, { entity_id: s.entity, state: i < 6 ? "on" : "off", attributes: {} }]));
+  const many = make("routine-card", long, makeHass({ states })).card.shadowRoot.innerHTML.match(/<div class="marks">[\s\S]*?<\/div>/)[0];
+  assert.deepEqual([...many.matchAll(/<span class="(\w+)"[^>]*>(\d+)</g)].map((x) => `${x[1]} ${x[2]}`), ["done 4", "done 5", "done 6", "now 7", "next 8", "next 9"], "no icon: the step's number");
+});
+
+test("the header's steps: the one in progress always shown, kept clear of the text", () => {
+  const steps = (n, at) => Array.from({ length: n }, (_, index) => ({ index, current: index === at, done: index < at }));
+  const draw = (...a) => JSON.parse(JSON.stringify(rt.headSteps(...a)));
+  for (const n of [1, 3, 6, 9]) {
+    for (let at = 0; at < n; at++) {
+      const shown = draw(steps(n, at), 446);
+      const now = shown.find((s) => s.look === "now");
+      assert.ok(now.x - now.r > 280, `${n} steps, at ${at}: ${now.x}`);
+      assert.ok(shown.length <= 6);
+      assert.ok(draw(steps(n, at), 418, 3).some((s) => s.look === "now"), "mini card");
+    }
+  }
+  assert.equal(draw(steps(9, -1), 446).length, 6, "none in progress: the last six");
+});

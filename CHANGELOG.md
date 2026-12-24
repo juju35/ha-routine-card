@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 - 2026-12-24
+
+### Features
+
+- The header shows the steps of the routine, with their icons: ticked once done, the one in progress larger in a ring that
+  fills with its timer, red when the routine is late. It was a bedroom with a window and an alarm clock.
+
+### Fixes
+
+- The picture fades where the text begins, so that a long title or status stays readable over it.
+
 ## 1.1.0 - 2026-12-22
 
 ### Features
