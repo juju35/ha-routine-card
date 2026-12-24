@@ -196,3 +196,15 @@ test("visual editor: schema and labels set again once the language's translation
     Object.assign(rt.RT_I18N.fr, fr);
   }
 });
+
+test("the header shows the steps: ticked, in progress in its ring, next, six at most", () => {
+  const { card } = make("routine-card", CONFIG);
+  const html = card.shadowRoot.innerHTML;
+  const marks = html.match(/<div class="marks">[\s\S]*?<\/div>/)[0];
+  assert.deepEqual([...marks.matchAll(/<ha-icon class="(\w+)"/g)].map((x) => x[1]), ["done", "done", "done", "now", "next", "next"]);
+  assert.match(html, /class="banner p-morning" style="--step:90"/, "9 minutes spent of 10");
+  const long = { steps: Array.from({ length: 9 }, (_, i) => ({ name: `Step ${i + 1}`, entity: `input_boolean.s${i}` })) };
+  const states = Object.fromEntries(long.steps.map((s, i) => [s.entity, { entity_id: s.entity, state: i < 6 ? "on" : "off", attributes: {} }]));
+  const many = make("routine-card", long, makeHass({ states })).card.shadowRoot.innerHTML.match(/<div class="marks">[\s\S]*?<\/div>/)[0];
+  assert.deepEqual([...many.matchAll(/<span class="(\w+)"[^>]*>(\d+)</g)].map((x) => `${x[1]} ${x[2]}`), ["done 4", "done 5", "done 6", "now 7", "next 8", "next 9"], "no icon: the step's number");
+});
