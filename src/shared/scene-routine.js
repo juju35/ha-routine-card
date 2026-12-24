@@ -11,10 +11,11 @@ const RT_LATE = "#e53935";
 const RT_NOW = { morning: "#7c4dff", evening: "#5b6fe0" };
 
 // The steps of the picture: `most` of them, around the one in progress, with their place. `edge`: the x where the last ends.
+// Three at most after the one in progress (one on the mini card), so that it stays clear of the header's text.
 export const headSteps = (steps, edge, most = 6) => {
   const at = steps.findIndex((s) => s.current);
-  const first = Math.max(0, Math.min((at < 0 ? steps.length : at) - Math.floor(most / 2), steps.length - most));
-  const shown = steps.slice(first, first + most);
+  const end = at < 0 ? steps.length : Math.min(steps.length, at + 1 + Math.floor(most / 2));
+  const shown = steps.slice(Math.max(0, end - most), end);
   const gap = shown.length > 5 ? 35 : 40;
   return shown.map((s, i) => ({ x: edge - 19 - (shown.length - 1 - i) * gap, r: s.current ? 18 : 15, look: s.done ? "done" : s.current ? "now" : s.unavailable ? "off" : "next", icon: s.icon, n: s.index + 1 }));
 };
