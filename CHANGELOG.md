@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-12-24
+
+### Features
+
+- The header has a plain wall behind the steps of the routine, beige in the morning and blue in the evening, instead of a bedroom.
+
 ## 1.2.0 - 2026-12-24
 
 ### Features
