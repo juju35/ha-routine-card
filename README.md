@@ -38,7 +38,7 @@ A Lovelace card for **daily routines** — getting ready in the morning, going t
 - **Mark step done**: one button turns the step in progress on
 - **Status pill**: *3 / 6 · 9 min*, *Not started*, *All done*, or *Late · 2 left* once the due time has passed (the card then gets a red outline and its badge pulses)
 - **The week's stars**: from a counter (or any number), with a goal and a reward
-- **Illustrated header**: the steps of the routine in a row, with their icons — ticked in green once done, the one in progress larger, in a ring that fills with its timer (red when late), the next ones waiting; six at most, three of them after the one in progress; the wall is peach in the morning and blue in the evening; sparkles once everything is done; the dark theme darkens the room
+- **Illustrated header**: the steps of the routine in a row, with their icons — ticked in green once done, the one in progress larger, in a ring that fills with its timer (red when late), the next ones waiting; six at most, three of them after the one in progress; the plain wall is beige in the morning and blue in the evening; sparkles once everything is done; the dark theme darkens the room
 - **Mini card**: two lines and a progress ring for a badge; its zoom button opens the full card in place
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
 

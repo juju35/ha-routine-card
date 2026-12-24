@@ -10,7 +10,6 @@ import "./helpers.js";
 import "./base-card.js";
 import "./mini-cards.js";
 import "./scene-kit.js";
-import "./scene-furniture.js";
 import "./scene-routine.js";
 import "./scene-banner.js";
 import "./common-styles.js";

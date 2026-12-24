@@ -3,7 +3,6 @@
 // ---------------------------------------------------------------------------
 import { rcEsc } from "./helpers.js";
 import { markAt } from "./scene-banner.js";
-import { decorSvg } from "./scene-furniture.js";
 import { dotSvg, glowSvg, mixHex, pathSvg, rectSvg } from "./scene-kit.js";
 
 const RT_GREEN = "#2e9e44";
@@ -29,11 +28,11 @@ const starsSvg = (list, color, loop) =>
     })
     .join("");
 
-// The header: the steps of the routine in a row, those done ticked, the one in progress larger in its ring, over a quiet
-// bedroom. The icons are laid over it.
+// The header: the steps of the routine in a row, those done ticked, the one in progress larger in its ring, in front of a
+// plain wall. The icons are laid over it.
 export const routineScene = (k, { steps, period, done, late, loop }) => {
   const now = late ? RT_LATE : RT_NOW[period] || RT_NOW.morning;
-  const room = decorSvg(k, "bedroom", 0, k(0.72, 0.74), null) + rectSvg(200, 66, 226, 4, k.t2, 2) + rectSvg(200, 66, 226, 1.2, k.hi) +
+  const room = rectSvg(200, 66, 226, 4, k.t2, 2) + rectSvg(200, 66, 226, 1.2, k.hi) +
     [214, 412].map((x) => rectSvg(x, 70, 3, 6, k.t2, 1)).join("");
   const disc = ({ x, r, look }) => {
     const shadow = dotSvg(x, 37.6, r, "#000", 'opacity=".16"');

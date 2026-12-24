@@ -403,9 +403,9 @@ class RoutineCard extends RcCard {
     /* Illustrated header (banner): 90 px, edge to edge, the title on the sky, the house at the right, a 10 px ground
        strip at the bottom. The badge's icon is in the status colour, by day and night. */
     .banner { position: relative; display: flex; height: 90px; margin: -12px -12px 0; overflow: hidden;
-              background: #fdebdc;
+              background: #f6ecdf;
               --bt: #2a2140; --bs: #5a5070; --ic: color-mix(in srgb, var(--c) 85%, #10283f); --sw: min(200px, 56%); }
-    .banner.night { background: #30241f; --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
+    .banner.night { background: #2a2521; --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
     .banner.p-evening { background: #e6ecfa; }
     .banner.p-evening.night { background: #1e2538; }
     .banner .head { position: relative; z-index: 1; flex: 1; min-width: 0; height: 80px; box-sizing: border-box;
