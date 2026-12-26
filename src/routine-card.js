@@ -538,8 +538,7 @@ class RoutineMiniCard extends rcMini(
     // `illustration: false`: the plain mini card, like the full card's plain header, the progress ring as its badge.
     const banner = c.illustration !== false;
     if (banner)
-      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${this._level(m)} st-${m.state} bn${dark ? " dk" : ""}">${this._banner(m, line, ring)}</ha-card>`;
+      this._fill(`lvl-${this._level(m)} st-${m.state} bn${dark ? " dk" : ""}`, this._banner(m, line, ring));
     else
       this._paintMini({
         level: this._level(m),
