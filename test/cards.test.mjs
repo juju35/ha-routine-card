@@ -13,7 +13,8 @@ const make = (tag, config, hass = makeHass()) => {
   const card = new cards[tag]();
   card.attachShadow();
   const nodes = {};
-  card.shadowRoot.querySelector = (s) => (nodes[s] ||= fakeNode());
+  // No <ha-card> yet at each draw: the whole card is written, for the tests to read.
+  card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (nodes[s] ||= fakeNode()));
   card.setConfig({ type: `custom:${tag}`, ...config });
   card.hass = hass;
   return { card, nodes, hass };
@@ -110,7 +111,7 @@ test("full card: all done, late, and no illustration", () => {
   const late = load({ now: at(8, 10) });
   const card = new late.cards["routine-card"]();
   card.attachShadow();
-  card.shadowRoot.querySelector = () => fakeNode();
+  card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : fakeNode());
   card.setConfig({ type: "custom:routine-card", ...CONFIG });
   card.hass = makeHass();
   assert.match(card.shadowRoot.innerHTML, /lvl-alert/);
