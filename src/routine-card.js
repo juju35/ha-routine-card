@@ -123,6 +123,7 @@ class RoutineCard extends RcCard {
     const left = cur.duration * 60 - (now - cur.start) / 1000;
     if (left < 0 !== cur.left < 0) return this._render();
     cur.left = left;
+    this._content = null;
     for (const el of this.shadowRoot.querySelectorAll(".tmr")) el.textContent = this._timeLeft(left);
     for (const el of this.shadowRoot.querySelectorAll(".cbar > i")) el.style.width = `${this._elapsed(cur)}%`;
     this.shadowRoot.querySelector(".banner")?.style.setProperty("--step", this._elapsed(cur));
@@ -320,8 +321,10 @@ class RoutineCard extends RcCard {
   }
 
   _bindAfter(root) {
-    const m = this._model;
-    root.querySelector(".mark")?.addEventListener("click", () => m?.current?.entity && rcCall(this._hass, "homeassistant", "turn_on", { entity_id: m.current.entity }));
+    root.querySelector(".mark")?.addEventListener("click", () => {
+      const entity = this._model?.current?.entity;
+      if (entity) rcCall(this._hass, "homeassistant", "turn_on", { entity_id: entity });
+    });
     root.querySelector(".stars")?.addEventListener("click", () => rcMoreInfo(this, this._config.stars_entity));
   }
 
@@ -353,8 +356,7 @@ class RoutineCard extends RcCard {
             <div class="tt"><div class="trow"><div class="title">${rcEsc(this._title(m))}</div>${this._status(m) ? `<span class="pill"><span class="pt">${rcEsc(this._status(m))}</span></span>` : ""}</div>${this._sub()}</div>
           </div>`;
     const tiles = m.steps.map((s) => this._tile(s)).join("");
-    this._paint(level, head + this._hero(m), tiles, ` st-${m.state}${dark ? " dk" : ""}`);
-    this._fitPill();
+    if (this._paint(level, head + this._hero(m), tiles, ` st-${m.state}${dark ? " dk" : ""}`)) this._fitPill();
   }
 
   static styles = `${SCENE_STYLES}
@@ -537,10 +539,9 @@ class RoutineMiniCard extends rcMini(
     const c = this._config;
     // `illustration: false`: the plain mini card, like the full card's plain header, the progress ring as its badge.
     const banner = c.illustration !== false;
-    if (banner)
-      this._fill(`lvl-${this._level(m)} st-${m.state} bn${dark ? " dk" : ""}`, this._banner(m, line, ring));
-    else
-      this._paintMini({
+    const drawn = banner
+      ? this._fill(`lvl-${this._level(m)} st-${m.state} bn${dark ? " dk" : ""}`, this._banner(m, line, ring))
+      : this._paintMini({
         level: this._level(m),
         icon: "",
         status: this._status(m),
@@ -550,6 +551,7 @@ class RoutineMiniCard extends rcMini(
         bindChips: false,
         title: this._title(m),
       });
+    if (!drawn) return;
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".evt[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
