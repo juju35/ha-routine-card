@@ -321,11 +321,11 @@ class RoutineCard extends RcCard {
   }
 
   _bindAfter(root) {
-    root.querySelector(".mark")?.addEventListener("click", () => {
+    rcOn(root.querySelector(".mark"), "click", () => {
       const entity = this._model?.current?.entity;
       if (entity) rcCall(this._hass, "homeassistant", "turn_on", { entity_id: entity });
     });
-    root.querySelector(".stars")?.addEventListener("click", () => rcMoreInfo(this, this._config.stars_entity));
+    rcOn(root.querySelector(".stars"), "click", () => rcMoreInfo(this, this._config.stars_entity));
   }
 
   // A tap toggles the step's entity (done / not done), a hold opens its details; a step with no entity does nothing.
@@ -554,7 +554,7 @@ class RoutineMiniCard extends rcMini(
     if (!drawn) return;
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".evt[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".evt[data-id]")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }
